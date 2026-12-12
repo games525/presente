@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Presente trancado</title>
+<meta name="claude:search" content="Uma caixa de presente animada que só abre numa data marcada. Antes disso, cada toque mostra uma resposta bem-humorada e uma contagem regressiva, e uma senha secreta, com dicas, abre na hora; no dia, ela abre com confete e uma mensagem engraçada de amigo secreto. Fundo escuro grafite com detalhes em laranja. Parecido com um cartão de presente com contagem regressiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14181d;--ink:#f2f2f2;--acc:#ff7a00;--box:#2e3238;--rib:#ff7a00}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 40%,#3a4250 0%,#1d2229 55%,#0d1014 100%);color:var(--ink);font:17px/1.45 Barlow,'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:24px 18px;min-height:100vh}
+h1{font:400 clamp(28px,7.5vw,44px)/1.05 Bungee,Impact,sans-serif;color:var(--acc);text-shadow:0 3px 0 #000}
+.sub{margin-top:8px;opacity:.75}
+#count{margin-top:18px;display:flex;gap:10px;justify-content:center}
+#count div{background:#0b0d10;border:2px solid #3a4048;border-radius:10px;padding:8px 10px;min-width:64px}
+#count b{display:block;font:400 26px/1 Bungee,Impact,sans-serif;color:#fff}
+#count small{font-size:13px;opacity:.6}
+.stage{position:relative;width:200px;height:210px;margin:26px auto 6px;cursor:pointer;touch-action:manipulation}
+.gift{position:absolute;inset:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.gift.idle{animation:wob 3s ease-in-out infinite}
+.box{position:absolute;bottom:0;left:10px;width:180px;height:130px;background:var(--box);border-radius:8px;box-shadow:0 24px 40px rgba(0,0,0,.55),inset 0 -8px 0 rgba(0,0,0,.25)}
+.lid{position:absolute;top:44px;left:0;width:200px;height:40px;background:#3a3f47;border-radius:8px;z-index:2;transition:transform .9s cubic-bezier(.5,-0.4,.5,1.4),opacity .6s .5s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.rv{position:absolute;left:50%;width:28px;margin-left:-14px;height:100%;background:var(--rib)}
+.bow{position:absolute;top:-34px;left:50%;margin-left:-40px;width:80px;height:40px}
+.bow i{position:absolute;top:4px;width:38px;height:30px;border:9px solid var(--rib);border-radius:50% 50% 50% 50%}
+.bow i:first-child{left:0;transform:rotate(-20deg)}.bow i:last-child{right:0;transform:rotate(20deg)}
+.lock{position:absolute;left:50%;top:118px;margin-left:-24px;width:48px;height:40px;background:#c9a24a;border-radius:6px;z-index:3;box-shadow:0 4px 0 #8a6a22;transition:opacity .4s}
+.lock::before{content:"";position:absolute;left:9px;top:-22px;width:30px;height:28px;border:7px solid #b9bfc7;border-bottom:0;border-radius:16px 16px 0 0}
+.lock::after{content:"";position:absolute;left:20px;top:12px;width:8px;height:14px;background:#5a4410;border-radius:4px}
+.gift.open .lid{transform:translateY(-170px) rotate(-30deg);opacity:0}
+.gift.open .lock{opacity:0}
+.shake{animation:shake .45s}
+@keyframes wob{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-5deg)}92%{transform:rotate(5deg)}95%{transform:rotate(-3deg)}}
+@keyframes shake{20%{transform:translateX(-14px) rotate(-6deg)}40%{transform:translateX(12px) rotate(5deg)}60%{transform:translateX(-8px) rotate(-3deg)}80%{transform:translateX(5px)}}
+#bubble{min-height:58px;max-width:360px;margin:6px auto 0;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+#bubble.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+#tries{font-size:14px;opacity:.55;margin-top:4px;min-height:20px}
+#letter{display:none;position:fixed;inset:0;background:rgba(8,10,12,.82);z-index:20;align-items:center;justify-content:center;padding:20px}
+.card{background:#f4efe6;color:#1b1b1b;max-width:380px;width:100%;border-radius:14px;padding:28px 22px;text-align:left;box-shadow:0 30px 60px rgba(0,0,0,.6);border-top:10px solid var(--acc);animation:pop .6s}
+.card h2{font:400 26px/1.1 Bungee,Impact,sans-serif;color:#1b1b1b;margin-bottom:14px}
+.card p{margin-bottom:12px}
+.card .sig{text-align:right;font-weight:700;margin-top:16px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
+#code{margin:14px auto 0;display:flex;gap:8px;max-width:320px;width:100%}
+#code input{flex:1;min-width:0;font:600 16px Barlow,sans-serif;padding:12px 14px;border-radius:10px;border:2px solid #3a4048;background:#0b0d10;color:#fff;text-transform:uppercase;letter-spacing:2px;text-align:center;user-select:text}
+#code input:focus{outline:none;border-color:var(--acc)}
+#code button{font:400 15px Bungee,Impact,sans-serif;padding:0 16px;min-height:46px;border:0;border-radius:10px;background:var(--acc);color:#111;cursor:pointer;box-shadow:0 4px 0 #a34d00}
+#code button:active{transform:translateY(3px);box-shadow:0 1px 0 #a34d00}
+#code.bad input{animation:shake .45s;border-color:#e63946}
+.codehint{font-size:14px;opacity:.6;margin-top:16px}
+#dicas{margin:14px auto 0;max-width:320px;width:100%;display:grid;gap:8px}
+#dicas li{list-style:none;background:#0b0d10;border:1px dashed #ff7a00;border-radius:10px;padding:10px 12px;font-size:15px;text-align:left;animation:pop .35s}
+#dicas li b{color:#ff8a1f;margin-right:6px}
+#dicabtn{margin:12px auto 0;font:600 15px Barlow,sans-serif;color:#ffd9a8;background:none;border:2px solid #3a4048;border-radius:30px;padding:10px 18px;min-height:44px;cursor:pointer}
+#dicabtn:disabled{opacity:.4;cursor:default}
+body{background-color:#0d1014;background-attachment:fixed}
+@media (prefers-reduced-motion:reduce){.gift.idle{animation:none}}
+</style>
+</head>
+<body>
+<h1 id="title">Tem um presente aqui</h1>
+<div class="sub" id="sub">Ele abre no dia da revelação. Nem um minuto antes.</div>
+<div id="count"></div>
+
+<div class="stage" id="stage">
+  <div class="gift idle" id="gift">
+    <div class="lid"><div class="rv"></div><div class="bow"><i></i><i></i></div></div>
+    <div class="box"><div class="rv"></div></div>
+    <div class="lock"></div>
+  </div>
+</div>
+<div id="bubble">Pode tocar. Mas não vai adiantar.</div>
+<div id="tries"></div>
+<div class="codehint">Ou sabe a senha secreta?</div>
+<form id="code" autocomplete="off">
+  <input id="codein" type="text" placeholder="senha" aria-label="Senha secreta" maxlength="20">
+  <button type="submit">Abrir</button>
+</form>
+<ul id="dicas"></ul>
+<button id="dicabtn" type="button">Preciso de uma dica 🤔</button>
+
+<div id="letter">
+  <div class="card">
+    <h2>Ahá, CURIOSO!</h2>
+    <p>Eu sabia. Eu SABIA que você não ia aguentar. Mal deu tempo do QR Code esfriar e você já estava aqui, cutucando o presente igual criança na véspera de Natal. 🙄</p>
+    <p>Parabéns, você desbloqueou a conquista <b>"Zero Paciência"</b> 🏆. Foi registrada em ata e será lida em voz alta no dia da revelação.</p>
+    <p>E não, abrir antes não te dá direito a presente adiantado. Só te dá esta mensagem. E a vergonha.</p>
+    <p>Agora vai lá usar aquela colher e finge que não viu nada.</p>
+    <p class="sig">— Seu Amigo Secreto (que te conhece bem demais) 🤫</p>
+  </div>
+</div>
+<canvas id="cf"></canvas>
+
+<script>
+{
+/* ===== PERSONALIZE: dia e hora em que o presente abre ===== */
+const ABRE = new Date(2026, 11, 24, 0, 0, 0);   // ano, mês-1, dia, hora (24/12/2026 00:00)
+/* ===== PERSONALIZE: código secreto que abre antes do dia ===== */
+const CODIGO = 'CURIOSO';
+/* ========================================================== */
+
+const ERRADO = [
+  "Senha errada, curioso. 🙃",
+  "Chutou, né? Dá pra ver daqui.",
+  "Nem perto. Nem um pouco perto.",
+  "Errou de novo. O presente está rindo de você.",
+  "Dica: não é 1234. Ninguém usa 1234. (Você usa?)",
+  "Tentativa registrada. A vergonha também."
+];
+let wrong = 0;
+
+/* ===== PERSONALIZE: dicas da senha (liberadas uma por vez) ===== */
+const DICAS = [
+  'É exatamente o que você está sendo agora.',
+  'Este presente já te chamou disso várias vezes. Presta atenção.',
+  'É o contrário de paciente.',
+  'Tem 7 letras. Começa com C e termina com O. Agora não tem desculpa.'
+];
+const dl = document.getElementById('dicas'), db = document.getElementById('dicabtn');
+let dn = 0;
+db.addEventListener('click', () => {
+  if (dn >= DICAS.length) return;
+  const li = document.createElement('li');
+  const b = document.createElement('b'); b.textContent = 'Dica ' + (dn + 1) + ':';
+  li.append(b, DICAS[dn]); dl.appendChild(li); dn++;
+  if (dn >= DICAS.length) { db.textContent = 'Acabaram as dicas, curioso'; db.disabled = true; }
+  else db.textContent = 'Mais uma dica (' + dn + '/' + DICAS.length + ')';
+});
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '').toUpperCase();
+document.getElementById('code').addEventListener('submit', e => {
+  e.preventDefault();
+  if (opened) return;
+  const f = e.currentTarget, inp = document.getElementById('codein');
+  if (norm(inp.value) === norm(CODIGO)) { inp.blur(); openGift(true); return; }
+  say(ERRADO[wrong % ERRADO.length]); wrong++;
+  f.classList.remove('bad'); void f.offsetWidth; f.classList.add('bad');
+  inp.select();
+  if (navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch (err) {}
+});
+
+const NEGA = [
+  "Ainda não, curioso. 🙄",
+  "Tira a mão daí.",
+  "Esse cadeado tem advogado.",
+  "Insistir não acelera o calendário.",
+  "O presente está ofendido. Parabéns.",
+  "Você sabe que eu tô vendo, né? 👀",
+  "Nem sacudindo. Já tentei.",
+  "Paciência é uma virtude. Você não tem nenhuma.",
+  "Mudar a data do celular? Que feio. 😒",
+  "Essa insistência vai ser contada no dia da revelação.",
+  "Erro 403: curiosidade não autorizada.",
+  "Vai beber uma água e volta no dia."
+];
+
+const gift = document.getElementById('gift'), stage = document.getElementById('stage');
+const bubble = document.getElementById('bubble'), tries = document.getElementById('tries');
+const count = document.getElementById('count');
+let n = 0, opened = false;
+const preview = location.hash === '#ver-aberto';
+
+function ready() { return preview || new Date() >= ABRE; }
+
+function tick() {
+  if (ready()) {
+    count.innerHTML = '';
+    if (!opened) {
+      document.getElementById('title').textContent = 'Chegou o dia';
+      document.getElementById('sub').textContent = 'Agora sim. Pode abrir.';
+      bubble.textContent = 'Toca no presente 👇';
+    }
+    return;
+  }
+  let s = Math.max(0, Math.floor((ABRE - new Date()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  count.innerHTML = [[d, 'dias'], [h, 'horas'], [m, 'min'], [s, 'seg']]
+    .map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
+}
+tick(); setInterval(tick, 1000);
+
+function say(t) { bubble.textContent = t; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop'); }
+
+stage.addEventListener('click', () => {
+  if (opened) return;
+  if (!ready()) {
+    say(NEGA[n % NEGA.length]); n++;
+    tries.textContent = `Tentativas de violação: ${n}`;
+    gift.classList.remove('idle', 'shake'); void gift.offsetWidth; gift.classList.add('shake');
+    const dx = (Math.random() - .5) * 120;
+    if (n % 4 === 0) { gift.style.transform = `translateX(${dx}px)`; setTimeout(() => gift.style.transform = '', 700); }
+    if (navigator.vibrate) try { navigator.vibrate([30, 40, 30]); } catch (e) {}
+    return;
+  }
+  openGift(false);
+});
+
+function openGift(byCode) {
+  opened = true;
+  gift.classList.remove('idle', 'shake'); gift.classList.add('open');
+  document.getElementById('code').style.display = 'none';
+  document.querySelector('.codehint').style.display = 'none'; dl.style.display = 'none'; db.style.display = 'none';
+  if (byCode && !ready()) say('Senha certa… curioso. 😏');
+  else {
+    say('Finalmente… 🎉');
+    const card = document.querySelector('.card');
+    card.querySelector('h2').textContent = 'Chegou o dia, curioso!';
+    const ps = card.querySelectorAll('p');
+    ps[0].textContent = 'Parabéns por ter aguentado até hoje sem arrombar o presente. Sei que você tentou. Eu vi. Eu sempre vejo. 👀';
+    ps[1].textContent = 'Daqui a pouco você descobre quem anda te mandando colher de plástico e QR Code misterioso.';
+    ps[2].textContent = 'Dica final: não sou o Papai Noel. Ele não tem tanto estilo.';
+    ps[3].textContent = 'Agora guarda essa colher e se prepara pra revelação.';
+  }
+  confetti();
+  setTimeout(() => document.getElementById('letter').style.display = 'flex', 1100);
+}
+gift.addEventListener('animationend', () => { if (!opened) { gift.classList.remove('shake'); gift.classList.add('idle'); } });
+
+function confetti() {
+  const c = document.getElementById('cf'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#ff7a00', '#ffffff', '#ffb703', '#1d8cf8', '#2ec27e', '#e63946'];
+  let ps = Array.from({ length: 200 }, (_, i) => ({ x: innerWidth / 2, y: innerHeight / 2, vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 4, w: Math.random() * 8 + 4, h: Math.random() * 5 + 3, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - .5) * .3 }));
+  (function step() {
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+    ps = ps.filter(p => p.y < c.height + 20);
+    if (ps.length) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+}
+</script>
+</body>
+</html>
